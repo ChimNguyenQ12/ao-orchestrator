@@ -1,0 +1,21 @@
+{
+  "_comment": "Public GitHub repositories that skills are imported from (npm run skills:update). Each skill is kept only if its license allows redistribution: the skill folder's LICENSE, else its SKILL.md 'license:' field, else the repository's root license. 'include' keeps the repo lean: only the listed skills (by folder or skill name) are copied. Remove 'include' from a source to import all of its skills.",
+  "sources": [
+    { "id": "anthropic", "repo": "https://github.com/anthropics/skills", "paths": ["skills"],
+      "include": ["docx", "xlsx", "pptx", "pdf", "internal-comms", "brand-guidelines", "theme-factory", "frontend-design", "web-artifacts-builder", "skill-creator", "mcp-builder", "webapp-testing"] },
+    { "id": "superpowers", "repo": "https://github.com/obra/superpowers", "paths": ["skills"],
+      "include": ["brainstorming", "systematic-debugging", "test-driven-development", "verification-before-completion", "writing-plans", "executing-plans", "requesting-code-review", "receiving-code-review", "finishing-a-development-branch", "using-git-worktrees"] },
+    { "id": "openai", "repo": "https://github.com/openai/skills", "paths": ["skills"],
+      "include": ["playwright", "screenshot", "jupyter-notebook", "imagegen", "transcribe", "speech", "security-best-practices", "security-threat-model", "gh-fix-ci", "gh-address-comments", "cloudflare-deploy", "vercel-deploy"] },
+    { "id": "wshobson", "repo": "https://github.com/wshobson/agents", "paths": ["plugins"],
+      "include": ["api-design-principles", "architecture-decision-records", "bash-defensive-patterns", "code-review-excellence", "connectivity-triage", "debugging-strategies", "error-handling-patterns", "file-conversion", "git-advanced-workflows", "github-actions-templates", "gitlab-ci-patterns", "grafana-dashboards", "helm-chart-scaffolding", "incident-runbook-templates", "k8s-manifest-generator", "k8s-security-policies", "postgresql-table-design", "postmortem-writing", "prometheus-configuration", "prompt-engineering-patterns", "python-testing-patterns", "rag-implementation", "secrets-management", "sql-optimization-patterns", "terraform-module-library", "data-storytelling", "e2e-testing-patterns", "fastapi-templates", "nodejs-backend-patterns", "typescript-advanced-types", "database-migration"] },
+    { "id": "alirezarezvani", "repo": "https://github.com/alirezarezvani/claude-skills",
+      "include": ["report", "runbook-generator", "docker-development", "incident-response", "jira-expert", "confluence-expert", "prd", "user-story", "okr", "meeting-analyzer", "research-summarizer", "market-research", "competitive-teardown", "copywriting", "seo-audit", "landing-page-generator", "changelog-generator", "readme-polish", "tech-debt", "aws-solution-architect", "contract-and-proposal-writer", "statistical-analyst"] },
+    { "id": "scientific", "repo": "https://github.com/K-Dense-AI/claude-scientific-skills", "paths": ["skills"],
+      "include": ["exploratory-data-analysis", "matplotlib", "seaborn", "polars", "scikit-learn", "markitdown", "markdown-mermaid-writing", "infographics"] },
+    { "id": "microsoft", "repo": "https://github.com/microsoft/skills", "include": ["microsoft-docs", "kql"] },
+    { "id": "huggingface", "repo": "https://github.com/huggingface/skills", "include": ["hf-cli", "huggingface-local-models"] },
+    { "id": "vercel", "repo": "https://github.com/vercel-labs/agent-skills", "include": ["vercel-react-best-practices"] },
+    { "id": "claudekit", "repo": "https://github.com/mrgoonie/claudekit-skills", "include": ["sequential-thinking", "chrome-devtools", "media-processing", "databases"] }
+  ]
+}

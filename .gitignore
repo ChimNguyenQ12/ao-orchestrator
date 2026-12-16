@@ -1,0 +1,14 @@
+node_modules/
+.ao/
+*.log
+
+# Imported skills are reproducible from skills/sources.json (`npm run skills:update`, also run by `npm start`
+# when they are missing). Only the project's own skills and the source list are tracked.
+/skills/*
+!/skills/core/
+!/skills/sources.json
+!/skills/README.md
+
+# Data each user generates on their own machine: never part of the repository.
+output/
+artifacts/

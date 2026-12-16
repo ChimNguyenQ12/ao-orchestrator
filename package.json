@@ -1,0 +1,55 @@
+{
+  "name": "ao-orchestrator",
+  "version": "0.1.0",
+  "description": "Coordinate Claude, Codex and Gemini CLIs through a local Web UI, Telegram, an embedded SSH workspace and a local terminal.",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ChimNguyenQ12/ao-orchestrator.git"
+  },
+  "homepage": "https://github.com/ChimNguyenQ12/ao-orchestrator#readme",
+  "bugs": {
+    "url": "https://github.com/ChimNguyenQ12/ao-orchestrator/issues"
+  },
+  "type": "module",
+  "bin": {
+    "ao": "bin/ao.js"
+  },
+  "scripts": {
+    "prestart": "node scripts/ensure-deps.js",
+    "start": "node bin/ao.js ui",
+    "test": "node --test --test-concurrency=6",
+    "skills:update": "node scripts/import-skills.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin",
+    "src",
+    "ui",
+    "scripts/import-skills.mjs",
+    "scripts/ensure-deps.js",
+    "skills/core",
+    "skills/sources.json",
+    "skills/README.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "license": "MIT",
+  "dependencies": {
+    "@lydell/node-pty": "1.2.0-beta.19",
+    "@xterm/addon-fit": "0.11.0",
+    "@xterm/xterm": "6.0.0",
+    "ws": "8.23.0"
+  },
+  "keywords": [
+    "claude",
+    "codex",
+    "gemini",
+    "ai-agents",
+    "orchestrator",
+    "ssh",
+    "terminal",
+    "cli"
+  ]
+}
