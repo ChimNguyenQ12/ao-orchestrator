@@ -36,26 +36,26 @@ function parse(argv) {
   return { flags, pos };
 }
 
-const HELP = `Agent Orchestrator v${version} — điều phối nhiều AI agent qua CLI đăng nhập bằng subscription
+const HELP = `Agent Orchestrator v${version} — coordinate AI agents through their subscription-signed-in CLIs
 
-Cách dùng:
-  ao [ui] [--port 4317] [--no-open]   Mở bảng điều khiển web cho thư mục hiện tại
-  ao agents                           Liệt kê agent và trạng thái
-  ao run <agent> "<việc cần làm>"     Giao việc từ dòng lệnh
+Usage:
+  ao [ui] [--port 4317] [--no-open]   Open the web dashboard for the current folder
+  ao agents                           List agents and their status
+  ao run <agent> "<goal>"             Assign work from the command line
         [--access read|write|full] [--rule ask,noDelete,noGit,scopeFiles,noInstall]
-        [--model tên] [--isolate] [-f file]... [--context "..."] [--continue <run_id>]
-  ao approve <run_id>                Duyệt kế hoạch của một run "Duyệt trước khi làm" và cho thực hiện
-  ao session                          In bản ghi phiên (AI tổng hợp: nhiệm vụ, lỗi, lỗ hổng, việc dang dở)
-  ao session refresh [khoá] [--rebuild]  Cho AI cập nhật bản ghi của các task (khoá: run:<id> | team:<id>; --rebuild: viết lại từ đầu)
-  ao session push | pull              Đẩy gói phiên lên / kéo về từ repo git đã cấu hình
-  ao export [file.json] [--task run:<id>|team:<id>]  Xuất mọi phiên hoặc riêng một task
-  ao import <file.json>               Gộp thêm phiên, giữ lịch sử hiện có và bỏ qua ID trùng
-  ao profile [tên] [--id id]          Xem / đổi hồ sơ cục bộ (ID dùng để đặt tên thư mục phiên)
-  ao sessions [thư-mục | --local]     Xem / đặt thư mục lưu phiên dùng chung (Drive, OneDrive...)
-  ao init                             Tạo AGENTS.md + CLAUDE.md + GEMINI.md dùng chung context
+        [--model name] [--isolate] [-f file]... [--context "..."] [--continue <run_id>]
+  ao approve <run_id>                 Approve the plan of a "plan first" run and carry it out
+  ao session                          Print the session record (AI summary: tasks, errors, vulnerabilities, unfinished work)
+  ao session refresh [key] [--rebuild]  Let the AI update the task records (key: run:<id> | team:<id>; --rebuild: rewrite from scratch)
+  ao session push | pull              Push / pull the session package to / from the configured git repository
+  ao export [file.json] [--task run:<id>|team:<id>]  Export every session, or a single task
+  ao import <file.json>               Merge sessions in, keeping existing history and skipping duplicate IDs
+  ao profile [name] [--id id]         Show / change the local profile (its ID names the session folder)
+  ao sessions [folder | --local]      Show / set a shared session folder (Drive, OneDrive...)
+  ao init                             Create AGENTS.md + CLAUDE.md + GEMINI.md with shared context
 `;
 
-// Helper cho SSH_ASKPASS: ssh gọi với câu hỏi của nó; lấy câu trả lời từ server bằng token dùng một lần.
+// SSH_ASKPASS helper: ssh calls it with its prompt; the answer comes from the server through a one-time token.
 if (cmd === 'askpass') {
   try {
     const r = await fetch(`${process.env.AO_ASKPASS_URL}&prompt=${encodeURIComponent(rest.join(' '))}`);
@@ -85,14 +85,14 @@ if (cmd === 'secret') {
 const { flags, pos } = parse(rest);
 
 async function follow(run, agent) {
-  console.error(`▶ ${agent.name} đang chạy… (run ${run.id} · ${accessLabel(run.meta.policy.ranAs)}${run.meta.policy.rules.length ? ' · ' + run.meta.policy.rules.map(ruleLabel).join(', ') : ''})`);
+  console.error(`▶ ${agent.name} is running… (run ${run.id} · ${accessLabel(run.meta.policy.ranAs)}${run.meta.policy.rules.length ? ' · ' + run.meta.policy.rules.map(ruleLabel).join(', ') : ''})`);
   for (const { title, directory } of run.meta.directoryOverlaps || []) {
-    console.error(`⚠ ${title || 'Một task khác'} cũng có thể sửa file trong ${directory}. Hai task chạy song song.`);
+    console.error(`⚠ ${title || 'Another task'} may also edit files in ${directory}. Both tasks run in parallel.`);
   }
   const meta = await run.done;
   console.log(readRun(process.cwd(), run.id).output);
   console.error(`■ ${meta.status}${meta.branch ? ` · branch ${meta.branch}` : ''} · run ${run.id}`);
-  if (meta.awaitingApproval && meta.status === 'done') console.error(`Đây mới là kế hoạch, chưa có gì thay đổi. Duyệt để thực hiện: ao approve ${run.id}`);
+  if (meta.awaitingApproval && meta.status === 'done') console.error(`This is only the plan; nothing has changed yet. Approve it to carry it out: ao approve ${run.id}`);
   process.exit(meta.status === 'done' ? 0 : 1);
 }
 
@@ -109,23 +109,23 @@ if (cmd === 'ui') {
     if (error.code !== 'AO_LEASE_BUSY' || path.basename(error.file) !== 'gateway.lock') throw error;
     const link = await runningUiLink({ cwd, port, owner: error.owner });
     if (link) {
-      console.log(`Agent Orchestrator đang chạy: ${link}`);
+      console.log(`Agent Orchestrator is already running: ${link}`);
       if (!flags.noOpen) openUi(link);
     } else {
-      console.error(`Dự án đang có một phiên Orchestrator${error.owner?.pid ? ` (PID ${error.owner.pid})` : ''}. Dùng địa chỉ đã in khi phiên đó khởi động.`);
+      console.error(`Orchestrator is already running for this project${error.owner?.pid ? ` (PID ${error.owner.pid})` : ''}. Use the address it printed when it started.`);
       process.exitCode = 1;
     }
   }
 } else if (cmd === 'agents') {
   for (const a of await agentsWithStatus({ force: true })) {
-    const s = !a.status.installed ? `chưa cài     → ${a.install}` : a.status.auth === 'no' ? `chưa đăng nhập → ${a.login}` : 'sẵn sàng';
+    const s = !a.status.installed ? `not installed  → ${a.install}` : a.status.auth === 'no' ? `not signed in  → ${a.login}` : 'ready';
     console.log(`${a.id.padEnd(10)} ${a.name.padEnd(14)} ${s}`);
   }
 } else if (cmd === 'run') {
   const [agentId, ...goal] = pos;
   const agent = getAgent(agentId || '');
   if (!agent || !goal.length) {
-    console.error('Cách dùng: ao run <agent> "<việc cần làm>" [--write] [-f file]');
+    console.error('Usage: ao run <agent> "<goal>" [--access read|write|full] [-f file]');
     process.exit(2);
   }
   try {
@@ -140,71 +140,71 @@ if (cmd === 'ui') {
       isolate: flags.isolate,
       continueRun: flags.continueRun,
       model: flags.model,
-      from: 'bạn (qua CLI)',
+      from: 'you (via the CLI)',
     });
     await follow(run, agent);
   } catch (e) {
-    console.error(`Lỗi: ${e.message}`);
+    console.error(`Error: ${e.message}`);
     process.exit(1);
   }
 } else if (cmd === 'approve') {
   try {
     const meta = readRun(process.cwd(), pos[0] || '')?.meta;
     const agent = meta && getAgent(meta.agent);
-    if (!agent) throw new Error('Không tìm thấy run. Cách dùng: ao approve <run_id>');
+    if (!agent) throw new Error('Run not found. Usage: ao approve <run_id>');
     await follow(approveRun(process.cwd(), pos[0], agent), agent);
   } catch (e) {
-    console.error(`Lỗi: ${e.message}`);
+    console.error(`Error: ${e.message}`);
     process.exit(1);
   }
 } else if (cmd === 'export') {
   try {
     if (pos[0] && path.extname(pos[0]).toLowerCase() !== '.json') {
-      throw new Error('Gói phiên dùng định dạng .json. Cách dùng: ao export session.json');
+      throw new Error('Session packages use the .json format. Usage: ao export session.json');
     }
     const bundle = exportSession(process.cwd(), { key: flags.task });
     const taskSuffix = bundle.scope ? '-' + bundle.scope.key.replace(':', '-') : '';
     const file = path.resolve(pos[0] || `ao-session-${bundle.project}${taskSuffix}.json`);
     fs.writeFileSync(file, JSON.stringify(bundle));
-    console.log(`Đã xuất gói phiên (${bundle.runs.length} lần chạy, ${bundle.teams.length} nhóm${bundle.record.summary || Object.keys(bundle.tasks).length ? ', có bản tóm tắt' : ', chưa có bản tóm tắt'}) → ${file}`);
+    console.log(`Exported the session package (${bundle.runs.length} runs, ${bundle.teams.length} teams${bundle.record.summary || Object.keys(bundle.tasks).length ? ', with summary' : ', no summary yet'}) → ${file}`);
   } catch (e) {
-    console.error(`Lỗi: ${e.message}`);
+    console.error(`Error: ${e.message}`);
     process.exit(1);
   }
 } else if (cmd === 'import') {
   try {
     const r = importSession(process.cwd(), fs.readFileSync(path.resolve(pos[0] || ''), 'utf8'));
-    console.log(`Đã gộp thêm ${r.added} lần chạy mới, ${r.teams} nhóm; cập nhật ${r.updated || 0} lần chạy và ${r.updatedTeams || 0} nhóm đã có; bỏ qua ${r.skipped} bản không mới hơn${r.record ? ', cập nhật bản tóm tắt' : ''}.`);
+    console.log(`Merged ${r.added} new runs and ${r.teams} teams; updated ${r.updated || 0} existing runs and ${r.updatedTeams || 0} teams; skipped ${r.skipped} copies that were not newer${r.record ? '; summary updated' : ''}.`);
   } catch (e) {
-    console.error(`Lỗi: ${e.message}`);
+    console.error(`Error: ${e.message}`);
     process.exit(1);
   }
 } else if (cmd === 'session') {
   const cwd = process.cwd();
   try {
     if (pos[0] === 'refresh') {
-      console.error('Đang cho AI cập nhật bản ghi phiên…');
+      console.error('Asking the AI to update the session record…');
       const r = await refreshSession(cwd, { rebuild: flags.rebuild, key: pos[1] });
-      console.log(`Đã cập nhật bản ghi của ${r.updated} task → ${sessionInfo(cwd).file}${r.errors.length ? `\nLỗi: ${r.errors.join('\n')}` : ''}`);
+      console.log(`Updated the record of ${r.updated} tasks → ${sessionInfo(cwd).file}${r.errors.length ? `\nErrors: ${r.errors.join('\n')}` : ''}`);
     } else if (pos[0] === 'push') {
       const r = await pushSession(cwd);
-      console.log(`Đã đẩy ${r.runs} lần chạy, ${r.teams} nhóm.${r.merged ? ` Nhận thêm ${r.merged.added} lần chạy và cập nhật ${r.merged.updated || 0} lần chạy, ${r.merged.updatedTeams || 0} nhóm từ máy khác.` : ''}`);
+      console.log(`Pushed ${r.runs} runs and ${r.teams} teams.${r.merged ? ` Received ${r.merged.added} runs and updated ${r.merged.updated || 0} runs and ${r.merged.updatedTeams || 0} teams from other machines.` : ''}`);
     } else if (pos[0] === 'pull') {
       const r = await pullSession(cwd);
-      console.log(`Đã kéo về: ${r.added} lần chạy mới, ${r.teams} nhóm; cập nhật ${r.updated || 0} lần chạy và ${r.updatedTeams || 0} nhóm đã có${r.record ? ', bản tóm tắt mới hơn' : ''}.`);
+      console.log(`Pulled ${r.added} new runs and ${r.teams} teams; updated ${r.updated || 0} existing runs and ${r.updatedTeams || 0} teams${r.record ? '; newer summary' : ''}.`);
     } else console.log(renderMarkdown(cwd));
     process.exit(0);
   } catch (e) {
-    console.error(`Lỗi: ${e.message}`);
+    console.error(`Error: ${e.message}`);
     process.exit(1);
   }
 } else if (cmd === 'profile' || cmd === 'whoami') {
   try {
     if (cmd === 'profile' && (flags.id || pos[0])) setProfile({ id: flags.id, name: pos[0] });
     const u = currentUser();
-    console.log(`${u.name} (ID hồ sơ: ${u.id})`);
+    console.log(`${u.name} (profile ID: ${u.id})`);
   } catch (e) {
-    console.error(`Lỗi: ${e.message}`);
+    console.error(`Error: ${e.message}`);
     process.exit(1);
   }
 } else if (cmd === 'sessions') {
@@ -212,13 +212,13 @@ if (cmd === 'ui') {
   else if (pos[0]) {
     setConfig({ sessionsDir: pos[0] });
     const n = migrateLocalRuns(process.cwd());
-    if (n) console.log(`Đã chép ${n} phiên của dự án này sang thư mục dùng chung.`);
+    if (n) console.log(`Copied ${n} sessions of this project to the shared folder.`);
   }
-  console.log(`Phiên của dự án này lưu ở: ${runsDir(process.cwd())}${getConfig().sessionsDir ? ' (thư mục dùng chung)' : ' (trong dự án)'}`);
+  console.log(`This project's sessions are stored in: ${runsDir(process.cwd())}${getConfig().sessionsDir ? ' (shared folder)' : ' (in the project)'}`);
 } else if (cmd === 'init') {
   const r = initProject(process.cwd());
-  if (r.created.length) console.log(`Đã tạo: ${r.created.join(', ')}`);
-  if (r.skipped.length) console.log(`Đã có sẵn, giữ nguyên: ${r.skipped.join(', ')}`);
+  if (r.created.length) console.log(`Created: ${r.created.join(', ')}`);
+  if (r.skipped.length) console.log(`Already present, left unchanged: ${r.skipped.join(', ')}`);
 } else {
   console.log(HELP);
 }

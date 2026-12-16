@@ -474,7 +474,7 @@ Other ways:
 npm install && npm start
 
 # from a file: run `npm pack` in this folder and send the .tgz to the user
-npm install -g ./ao-orchestrator-0.1.1.tgz
+npm install -g ./ao-orchestrator-0.1.2.tgz
 ```
 
 ## Three steps
