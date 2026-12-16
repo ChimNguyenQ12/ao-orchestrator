@@ -1,6 +1,6 @@
 {
   "name": "ao-orchestrator",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Coordinate Claude, Codex and Gemini CLIs through a local Web UI, Telegram, an embedded SSH workspace and a local terminal.",
   "repository": {
     "type": "git",
